@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MultiSearch Tabs</title>
+    <style>
+        :root {
+            --bg: #0f1115;
+            --surface: #181b22;
+            --surface-2: #222631;
+            --border: #2e3442;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #7c5cff;
+            --accent-hover: #6948f5;
+            --accent-text: #ffffff;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --radius: 8px;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f8fafc;
+                --surface: #ffffff;
+                --surface-2: #f1f5f9;
+                --border: #cbd5e1;
+                --text: #0f172a;
+                --muted: #64748b;
+                --accent: #5b46e8;
+                --accent-hover: #4934d4;
+                --accent-text: #ffffff;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 350px;
+            margin: 0;
+            padding: 14px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .search-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        input,
+        select {
+            height: 34px;
+            padding: 0 10px;
+            font-size: 13px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background-color: var(--surface);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        input::placeholder {
+            color: var(--muted);
+        }
+
+        #queryInput {
+            flex: 1;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background-color: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .icon-btn:hover,
+        .icon-btn.active {
+            background-color: var(--surface-2);
+            border-color: var(--accent);
+        }
+
+        .groups-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .btn {
+            height: 34px;
+            padding: 0 10px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--surface-2);
+        }
+
+        .btn-all {
+            width: 100%;
+        }
+
+        .count-pill {
+            font-size: 11px;
+            opacity: 0.85;
+        }
+
+        /* Bildirim Çubuğu */
+        #toast {
+            margin-top: 8px;
+            padding: 7px 10px;
+            border-radius: var(--radius);
+            font-size: 12px;
+            display: none;
+            background-color: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        #toast.error {
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+        }
+
+        #toast.success {
+            border-color: rgba(34, 197, 94, 0.5);
+            color: #86efac;
+        }
+
+        /* Ayarlar Paneli */
+        #settingsPanel {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .add-form {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .add-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        #newUrlInput {
+            width: 100%;
+        }
+
+        #groupSelect {
+            flex: 1;
+        }
+
+        .url-list {
+            max-height: 170px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .url-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: var(--radius);
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .url-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .group-tag {
+            flex-shrink: 0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            background-color: var(--surface-2);
+            color: var(--accent);
+            border: 1px solid var(--border);
+        }
+
+        .url-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text);
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .delete-btn:hover {
+            color: var(--danger);
+            background-color: var(--surface-2);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 14px;
+            font-size: 12px;
+            color: var(--muted);
+            background-color: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+        }
+
+        .footer-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .footer-actions .btn {
+            flex: 1;
+            height: 30px;
+            font-size: 11.5px;
+        }
+
+        .hint {
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        code {
+            background-color: var(--surface-2);
+            padding: 1px 4px;
+            border-radius: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="brand">
+            <span class="brand-dot"></span>
+            <span>MultiSearch Tabs</span>
+        </div>
+        <button id="settingsBtn" class="icon-btn" title="URL Yönetimi ve Ayarlar" aria-expanded="false">⚙️</button>
+    </div>
+
+    <div class="search-row">
+        <input type="text" id="queryInput" placeholder="Aranacak terimi girin..." autofocus autocomplete="off">
+        <button id="pasteBtn" class="icon-btn" title="Panodan yapıştır">📋</button>
+    </div>
+
+    <div class="groups-grid">
+        <button id="group0" class="btn btn-primary">Grup 1 <span class="count-pill">(0)</span></button>
+        <button id="group1" class="btn btn-primary">Grup 2 <span class="count-pill">(0)</span></button>
+        <button id="group2" class="btn btn-primary">Grup 3 <span class="count-pill">(0)</span></button>
+    </div>
+    <button id="allBtn" class="btn btn-secondary btn-all">Tüm Grupları Aç <span class="count-pill">(0)</span></button>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <section id="settingsPanel" aria-label="URL Yönetimi">
+        <div class="section-title">Yeni Arama Şablonu Ekle</div>
+        <div class="add-form">
+            <input type="url" id="newUrlInput" placeholder="https://example.com/search?q={model}">
+            <div class="add-row">
+                <select id="groupSelect">
+                    <option value="0">Grup 1</option>
+                    <option value="1">Grup 2</option>
+                    <option value="2">Grup 3</option>
+                </select>
+                <button id="addUrlBtn" class="btn btn-primary">Ekle</button>
+            </div>
+            <div class="hint">
+                Arama metninin geleceği yere <code>{model}</code> ekleyin. Yalnızca <code>http://</code> ve
+                <code>https://</code> adresleri desteklenir.
+            </div>
+        </div>
+
+        <div class="section-title">Kayıtlı URL'ler</div>
+        <div id="urlList" class="url-list"></div>
+
+        <div class="footer-actions">
+            <button id="exportBtn" class="btn btn-secondary">JSON Kopyala</button>
+            <button id="resetBtn" class="btn btn-secondary">Varsayılana Dön</button>
+        </div>
+    </section>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
