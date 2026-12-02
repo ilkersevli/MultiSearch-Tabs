@@ -23,3 +23,4 @@ Tek bir arama sorgusuyla seçili URL şablon gruplarında arka planda yeni taray
    ```bash
    git clone [https://github.com/KULLANICI_ADIN/multisearch-tabs.git](https://github.com/KULLANICI_ADIN/multisearch-tabs.git)
    ```
+<img width="418" height="223" alt="image" src="https://github.com/user-attachments/assets/958b511b-3493-4cd2-8738-3fe6eb08e8e1" />
