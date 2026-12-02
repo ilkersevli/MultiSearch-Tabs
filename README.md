@@ -1,6 +1,7 @@
 # MultiSearch Tabs
 
 Tek bir arama sorgusuyla seçili URL şablon gruplarında arka planda yeni tarayıcı sekmeleri açan hafif bir **Manifest V3** tarayıcı uzantısıdır.
+<img width="435" height="588" alt="image" src="https://github.com/user-attachments/assets/f930a3df-1fd2-47f8-b5f5-14daa63b8dfb" />
 
 ## Öne Çıkan Özellikler
 
@@ -23,4 +24,3 @@ Tek bir arama sorgusuyla seçili URL şablon gruplarında arka planda yeni taray
    ```bash
    git clone [https://github.com/KULLANICI_ADIN/multisearch-tabs.git](https://github.com/KULLANICI_ADIN/multisearch-tabs.git)
    ```
-<img width="418" height="223" alt="image" src="https://github.com/user-attachments/assets/958b511b-3493-4cd2-8738-3fe6eb08e8e1" />
